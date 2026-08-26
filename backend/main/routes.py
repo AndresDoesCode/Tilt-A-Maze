@@ -1,5 +1,6 @@
 from main import app
-from flask import jsonify
+from main.models import User
+from flask import jsonify, request
 from enum import IntFlag
 
 class Cell(IntFlag):
@@ -23,7 +24,13 @@ temp_level_data = {
     "num_col": 5
 }
 
-@app.route("/Test")
+@app.route("/Test", methods=["GET"])
 def hello():
     print("Hello!")
     return jsonify(temp_level_data)
+
+@app.route("/register", methods=["POST"])
+def testing():
+    incoming_data = request.get_json()
+    print(incoming_data)
+    return jsonify({"status": "received"})

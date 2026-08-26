@@ -1,15 +1,6 @@
 import "../css/Maze.css"
 
 export default function Maze({grid, rows, columns}){
-    const divStyle1 = {
-        backgroundColor: "#4F46E5",
-    };
-
-    const divStyle2 = {
-        backgroundColor: "#DAA520",
-    };
-
-
     return(
     <>  
             <div 
