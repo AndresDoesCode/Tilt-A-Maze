@@ -1,0 +1,95 @@
+import json
+
+class TestAuthentication:
+    # <--------------------Sign Up-------------------->
+    def test_register(self, client):
+        '''Testing if we can succsessfully sign someone up'''
+        resp = client.post(
+            "/signup",
+            data=json.dumps({"username": "alice", "password": "test123"}),
+            content_type="application/json",
+        )
+        assert resp.status_code == 201
+        assert resp.get_json()["status"] == "received"
+
+    def test_invalid_username(self, client):
+        '''Testing username already taken'''
+        alice = client.post(
+            "/signup",
+            data=json.dumps({"username": "alice", "password": "test123"}),
+            content_type="application/json",
+        )
+
+        bad_alice = client.post(
+            "/signup",
+            data=json.dumps({"username": "alice", "password": "test123"}),
+            content_type="application/json",
+        )
+
+        assert alice.status_code == 201
+        assert bad_alice.status_code == 409
+        assert bad_alice.get_json()["error"] == "Username already taken"
+
+    # <--------------------Log In--------------------->
+    def test_login(self, client):
+        '''Testing Log In'''
+        # Sign someone in
+        client.post(
+            "/signup",
+            data=json.dumps({"username": "alice", "password": "test123"}),
+            content_type="application/json",
+        )
+
+        # Person Logs in
+        resp = client.post(
+            "/login",
+            data=json.dumps({"username": "alice", "password": "test123"}),
+            content_type="application/json",
+        )
+
+        assert resp.status_code == 200
+        assert resp.get_json()["access_token"]
+        assert resp.get_json()["user"]["username"] == "alice"
+
+    def test_invalid_username_login(self, client):
+        '''Testing unkown username'''
+        # Sign someone in
+        client.post(
+            "/signup",
+            data=json.dumps({"username": "alice", "password": "test123"}),
+            content_type="application/json",
+        )
+
+        # Person Logs in with unkown username
+        resp = client.post(
+            "/login",
+            data=json.dumps({"username": "Meruem king of Ants", "password": "test123"}),
+            content_type="application/json",
+        )
+
+        assert resp.status_code == 401
+        assert resp.get_json()["error"] == "Invalid email or password"
+
+    def test_invalid_password(self, client):
+        '''Testing invalid password'''
+        # Sign someone in
+        client.post(
+            "/signup",
+            data=json.dumps({"username": "alice", "password": "test123"}),
+            content_type="application/json",
+        )
+
+        # Person chooses the incorrect password
+        resp = client.post(
+            "/login",
+            data=json.dumps({"username": "alice", "password": "321tset"}),
+            content_type="application/json",
+        )
+
+        assert resp.status_code == 401
+        assert resp.get_json()["error"] == "Invalid email or password"
+        
+
+
+# cd backend
+# pytest tests/test_registration

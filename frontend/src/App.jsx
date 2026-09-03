@@ -8,8 +8,8 @@ function App() {
   return (
     <>
       <Routes>
-        <Route index element={<T1/>}/>
-        <Route path='/Test' element = {<Registration/>}/>
+        <Route index element={<Registration/>}/>
+        <Route path='/Test' element = {<T1/>}/>
       </Routes>
     </>
   )

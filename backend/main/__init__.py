@@ -1,18 +1,34 @@
+# main/__init__.py
 from flask import Flask
 from flask_cors import CORS
-from flask_sqlalchemy import SQLAlchemy
+from main.extensions import db, bcrypt
 
-#Create the app instance
-app = Flask(__name__)
+# Nessecary for creating authentication
+from flask_jwt_extended import JWTManager
 
-# Recognizes our react app as not a malicious third party
-CORS(app)
+# Nessecary for using enviroment variables
+import os
+from dotenv import load_dotenv
 
+def create_app(config_object=None):
 
-#Setting up a connection to the database
-app.config['SQLALCHEMY_DATABASE_URI'] = 'postgresql://andresquesada@localhost:5432/the_maze_db'
+    load_dotenv()
+    app = Flask(__name__)
+    CORS(app)
 
-#Creating a database
-db = SQLAlchemy(app)
+    
+    app.config["JWT_SECRET_KEY"] = os.environ.get("JWT_SECRET_KEY")
 
-from main import routes
+    if config_object:
+        app.config.from_object(config_object)
+    else:
+        app.config['SQLALCHEMY_DATABASE_URI'] = 'postgresql://andresquesada@localhost:5432/the_maze_db'
+
+    db.init_app(app)
+    bcrypt.init_app(app)
+    JWTManager(app)
+
+    from main.routes import main_bp
+    app.register_blueprint(main_bp)
+
+    return app

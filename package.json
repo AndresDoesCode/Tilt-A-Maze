@@ -1,0 +1,25 @@
+{
+  "name": "the-maze",
+  "version": "1.0.0",
+  "description": "This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "maze": "concurrently -n FRONTEND,BACKEND -c blue,green \"npm --prefix frontend run dev\" \"venv/bin/python -u backend/run.py\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AndresDoesCode/The-Maze.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/AndresDoesCode/The-Maze/issues"
+  },
+  "homepage": "https://github.com/AndresDoesCode/The-Maze#readme",
+  "devDependencies": {
+    "concurrently": "^10.0.5"
+  }
+}

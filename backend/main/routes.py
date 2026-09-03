@@ -1,7 +1,13 @@
-from main import app
-from main.models import User
-from flask import jsonify, request
+# main/routes.py
+from flask import Blueprint, jsonify, request
+from flask_jwt_extended import create_access_token
 from enum import IntFlag
+from sqlalchemy import select
+from main.models import User
+from main.extensions import db, bcrypt
+
+
+main_bp = Blueprint("main", __name__)
 
 class Cell(IntFlag):
     N    = 1
@@ -9,7 +15,7 @@ class Cell(IntFlag):
     S    = 4
     W    = 8
     BALL = 16
-    BIT = 32
+    BIT  = 32
 
 temp_level_data = {
     "Level": 1,
@@ -24,13 +30,67 @@ temp_level_data = {
     "num_col": 5
 }
 
-@app.route("/Test", methods=["GET"])
+@main_bp.route("/Test", methods=["GET"])
 def hello():
     print("Hello!")
-    return jsonify(temp_level_data)
-
-@app.route("/register", methods=["POST"])
-def testing():
-    incoming_data = request.get_json()
-    print(incoming_data)
     return jsonify({"status": "received"})
+
+# <------------------------------------------------Authentication------------------------------------------------>
+@main_bp.route("/signup", methods=["POST"])
+def register_user():
+    # Retrieve the data
+    incoming_data = request.get_json()
+
+    # Extract user info
+    username = incoming_data["username"]
+    password = incoming_data["password"]
+
+    # Hash password
+    password_hash = bcrypt.generate_password_hash(password).decode("utf-8")
+
+    # Create user
+    user = User (
+        username=username,
+        password=password_hash
+    )
+    try:
+        db.session.add(user)
+        db.session.commit()
+    except:
+        db.session.rollback()
+        return jsonify({"error": "Username already taken"}), 409
+
+    return jsonify({"status": "received"}), 201
+
+@main_bp.route("/login", methods=["POST"])
+def login_user():
+    # Retrieve the data
+    incoming_data = request.get_json()
+
+    # Extract user info
+    username = incoming_data["username"]
+    password = incoming_data["password"]
+
+    # Search the db
+    stmt = db.select(User).filter_by(username=username)         # Holds SQL code
+    user = db.session.execute(stmt).scalar_one_or_none()        # Executes SQL code
+
+    # Assert everything is correct
+    if not user or not bcrypt.check_password_hash(user.password, password):
+        return jsonify({"error": "Invalid email or password"}), 401
+
+    # Create the JWT — identity should be a unique, stable value (usually the user's id)
+    access_token = create_access_token(identity=str(user.id))
+
+    
+    # Return JWT?
+    return jsonify(
+        {
+            "access_token": access_token,
+            "user": {
+                "username": user.username
+            }
+        }
+    ), 200
+
+# <------------------------------------------------###########------------------------------------------------>
