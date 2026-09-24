@@ -5,6 +5,7 @@ from enum import IntFlag
 from sqlalchemy import select
 from main.models import User
 from main.extensions import db, bcrypt
+import re
 
 
 main_bp = Blueprint("main", __name__)
@@ -45,6 +46,10 @@ def register_user():
     username = incoming_data["username"]
     password = incoming_data["password"]
 
+    # Check if the password is strong enough
+    if not re.search(r'(?=.*\d)(?=.*[A-Z]).{8,}', password):
+        return jsonify({"error": "Password must be 8+ characters with an uppercase letter and digit"}), 409
+
     # Hash password
     password_hash = bcrypt.generate_password_hash(password).decode("utf-8")
 
@@ -56,8 +61,9 @@ def register_user():
     try:
         db.session.add(user)
         db.session.commit()
-    except:
+    except Exception as e:
         db.session.rollback()
+        print(f"DB error: {e}")
         return jsonify({"error": "Username already taken"}), 409
 
     return jsonify({"status": "received"}), 201

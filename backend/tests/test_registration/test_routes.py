@@ -6,7 +6,7 @@ class TestAuthentication:
         '''Testing if we can succsessfully sign someone up'''
         resp = client.post(
             "/signup",
-            data=json.dumps({"username": "alice", "password": "test123"}),
+            data=json.dumps({"username": "alice", "password": "Test1234"}),
             content_type="application/json",
         )
         assert resp.status_code == 201
@@ -16,13 +16,13 @@ class TestAuthentication:
         '''Testing username already taken'''
         alice = client.post(
             "/signup",
-            data=json.dumps({"username": "alice", "password": "test123"}),
+            data=json.dumps({"username": "alice", "password": "Test1234"}),
             content_type="application/json",
         )
 
         bad_alice = client.post(
             "/signup",
-            data=json.dumps({"username": "alice", "password": "test123"}),
+            data=json.dumps({"username": "alice", "password": "Test1234"}),
             content_type="application/json",
         )
 
@@ -36,14 +36,14 @@ class TestAuthentication:
         # Sign someone in
         client.post(
             "/signup",
-            data=json.dumps({"username": "alice", "password": "test123"}),
+            data=json.dumps({"username": "alice", "password": "Test1234"}),
             content_type="application/json",
         )
 
         # Person Logs in
         resp = client.post(
             "/login",
-            data=json.dumps({"username": "alice", "password": "test123"}),
+            data=json.dumps({"username": "alice", "password": "Test1234"}),
             content_type="application/json",
         )
 
@@ -56,26 +56,37 @@ class TestAuthentication:
         # Sign someone in
         client.post(
             "/signup",
-            data=json.dumps({"username": "alice", "password": "test123"}),
+            data=json.dumps({"username": "alice", "password": "Test1234"}),
             content_type="application/json",
         )
 
         # Person Logs in with unkown username
         resp = client.post(
             "/login",
-            data=json.dumps({"username": "Meruem king of Ants", "password": "test123"}),
+            data=json.dumps({"username": "Meruem king of Ants", "password": "Test1234"}),
             content_type="application/json",
         )
 
         assert resp.status_code == 401
         assert resp.get_json()["error"] == "Invalid email or password"
 
+    def test_password_fails_regex_check(self, client):
+        '''The password must contain both an uppercase and a digit. The password must also be 8 digits long'''
+        resp = client.post(
+            "/signup",
+            data=json.dumps({"username": "alice", "password": "Lol"}),
+            content_type="application/json",
+        )
+
+        assert resp.status_code == 409
+        assert resp.get_json()["error"] == "Password must be 8+ characters with an uppercase letter and digit"
+
     def test_invalid_password(self, client):
         '''Testing invalid password'''
         # Sign someone in
         client.post(
             "/signup",
-            data=json.dumps({"username": "alice", "password": "test123"}),
+            data=json.dumps({"username": "alice", "password": "Test1234"}),
             content_type="application/json",
         )
 
