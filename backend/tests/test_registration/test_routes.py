@@ -99,6 +99,33 @@ class TestAuthentication:
 
         assert resp.status_code == 401
         assert resp.get_json()["error"] == "Invalid email or password"
+
+    def test_me_with_valid_token(self, client):
+        client.post(
+            "/signup",
+            data=json.dumps({"username": "alice", "password": "Test1234"}),
+            content_type="application/json",
+        )
+        login = client.post(
+            "/login",
+            data=json.dumps({"username": "alice", "password": "Test1234"}),
+            content_type="application/json",
+        )
+        token = login.get_json()["access_token"]
+
+        response = client.get("/me", headers={"Authorization": f"Bearer {token}"})
+
+        assert response.status_code == 200
+        assert response.get_json()["username"] == "alice"
+
+    def test_not_logged_in(self, client):
+        response = client.get("/me")
+        data = response.get_json()
+
+        assert response.status_code == 401
+        assert "msg" in data
+
+
         
 
 

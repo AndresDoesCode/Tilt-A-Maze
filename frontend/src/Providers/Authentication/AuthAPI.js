@@ -7,12 +7,19 @@ const API_BASE = "http://localhost:5001"
 // headers: {'Content-Type': 'application/json'},
 // body: {''}
 
-async function request(path, {method = 'GET', body = undefined} = {}){
+async function request(path, {method = 'GET', body = undefined, auth = false} = {}){
+    const headers = {'Content-Type': 'application/json'}
+    const token = localStorage.getItem("access_token")
+    // Get the auth header
+    if (auth && token){
+        headers.Authorization = `Bearer ${token}`;
+    }
+
     // Here we preform the fetch
     const resp = await fetch(`${API_BASE}/${path}`,
         {
             method: method,
-            headers: {'Content-Type': 'application/json'},
+            headers: headers,
             body: body ? JSON.stringify(body) : undefined
         }
     )
@@ -30,5 +37,6 @@ async function request(path, {method = 'GET', body = undefined} = {}){
 export const authAPI = {
     test: () => request('Test'),
     register: (username, password) => request('signup', { method: 'POST', body: { username, password }}),
-    login: (username, password) => request('login', { method: 'POST', body: { username, password }})
+    login: (username, password) => request('login', { method: 'POST', body: { username, password }}),
+    me: () => request('me', {method: 'GET', body: undefined, auth: true})
 }

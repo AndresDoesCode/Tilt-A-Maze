@@ -1,13 +1,21 @@
 import React, { useEffect, useState } from "react";
 import "../css/SignIn.css";
-import {useAuth} from "../Providers/Authentication/AuthProvider"
+import {useAuth} from "../Providers/Authentication/AuthProvider";
+import { useNavigate } from "react-router-dom";
+
 
 
 export default function SignIn() {
     const [username, setUsername] = useState("");   // For testing
     const [password, setPassword] = useState("");
+    const navigate = useNavigate();
 
-    const { Logout, SignIn, error } = useAuth()
+
+    const { Logout, SignIn, error, user } = useAuth();
+
+    useEffect(() => {
+        if (user) navigate("/dashboard");
+    }, [user, navigate]);
 
     async function handleSubmit(e){
         e.preventDefault();

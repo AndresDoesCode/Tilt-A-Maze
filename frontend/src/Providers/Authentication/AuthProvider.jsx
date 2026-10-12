@@ -1,4 +1,4 @@
-import { createContext, useState, useContext } from 'react';
+import { createContext, useState, useContext, useEffect } from 'react';
 import { authAPI } from './AuthAPI'
 
 /**
@@ -16,7 +16,25 @@ const AuthContext = createContext(null)
 // The Provider itself
 export function AuthProvider({ children }) {
     const [user, setUser] = useState(null);
-    const [error, setError] = useState("")
+    const [error, setError] = useState("");
+    const [loading, setLoading] = useState(true);
+
+
+    useEffect(()=>{
+        const token = localStorage.getItem("access_token");
+        if (!token) {
+            setLoading(false);
+            return;
+        }
+        authAPI.me()
+            .then(setUser) 
+            .catch((err) => {
+                localStorage.removeItem("access_token");
+                setUser(null);
+                setError(err.message)
+            })
+            .finally(() => setLoading(false));  // Runs unconditionally whether or not the promise is resolved
+    }, []);
 
     function Logout(){
         localStorage.removeItem("access_token")
@@ -47,7 +65,7 @@ export function AuthProvider({ children }) {
     }
 
     // Here are the things we want available within our context
-    const values = {user, SignIn, Login, Logout, error}
+    const values = {user, SignIn, Login, Logout, error, loading}
     return (
         <AuthContext.Provider value={values}>
             {children}

@@ -1,6 +1,6 @@
 # main/routes.py
 from flask import Blueprint, jsonify, request
-from flask_jwt_extended import create_access_token
+from flask_jwt_extended import create_access_token, jwt_required, get_jwt_identity
 from enum import IntFlag
 from sqlalchemy import select
 from main.models import User
@@ -83,7 +83,7 @@ def login_user():
 
     # Assert everything is correct
     if not user or not bcrypt.check_password_hash(user.password, password):
-        return jsonify({"error": "Invalid email or password"}), 401
+        return jsonify({"error": "Invalid username or password"}), 401
 
     # Create the JWT — identity should be a unique, stable value (usually the user's id)
     access_token = create_access_token(identity=str(user.id))
@@ -98,5 +98,21 @@ def login_user():
             }
         }
     ), 200
+
+@main_bp.route("/me", methods=["GET"])
+@jwt_required()
+def me():
+    # retrieve logged in user
+    user_id = int(get_jwt_identity())
+
+    # db look up
+    stmt = db.select(User).filter_by(id=user_id)
+    user = db.session.execute(stmt).scalar_one_or_none()
+
+    # Make sure the user was found
+    if user is None:
+        return jsonify({"error": "User not found"}), 401
+
+    return jsonify(id=user.id, username=user.username)
 
 # <------------------------------------------------###########------------------------------------------------>

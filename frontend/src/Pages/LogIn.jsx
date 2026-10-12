@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 
 import "../css/LogIn.css";
 import {useAuth} from "../Providers/Authentication/AuthProvider"
@@ -8,8 +8,13 @@ import {useAuth} from "../Providers/Authentication/AuthProvider"
 export default function LogIn() {
     const [username, setUsername] = useState("");   // For testing
     const [password, setPassword] = useState("");
+    const navigate = useNavigate();
 
-    const { Logout, Login, error } = useAuth()
+    const { Logout, Login, error, user } = useAuth()
+
+    useEffect(() => {
+        if (user) navigate("/dashboard");
+    }, [user, navigate]);
 
     async function handleSubmit(e){
         e.preventDefault();
@@ -56,7 +61,7 @@ export default function LogIn() {
                 </label>
             </form>
 
-            <button onSubmit={Logout}>
+            <button onClick={Logout}>
                 Emergency Logout
             </button>
             <Link to="/sign-in">Don't have an account? Create one!</Link>
