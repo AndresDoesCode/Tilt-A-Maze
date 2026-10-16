@@ -5,17 +5,22 @@ import LogIn from './Pages/LogIn'
 import "./css/Global.css"
 import T1 from './Pages/test_level'
 import ProtectedRoute from './ProtectedRoute'
+import UnauthenticatedRoute from './UnauthenticatedRoute'
+import NotFound from "./NotFound"
 
 function App() {
   return (
     <>
       <Routes>
-        <Route index element={<LogIn />} />
-        <Route path='sign-in' element={<SignIn />} />
-        <Route path='Test' element={<T1 />} />
-        <Route element={<ProtectedRoute />}>
-          <Route path='dashboard' element={<Game_Selection />} />
+        <Route element = {<UnauthenticatedRoute/>}>
+          <Route path='/log-in' element={<LogIn />} />
+          <Route path='sign-in' element={<SignIn />} />
         </Route>
+        <Route element={<ProtectedRoute />}>
+          <Route index element={<Game_Selection />} />
+          <Route path='level' element={T1}/>
+        </Route>
+        <Route path='*' element={<NotFound/>}/>
       </Routes>
     </>
   )

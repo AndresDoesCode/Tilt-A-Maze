@@ -13,7 +13,7 @@ export default function LogIn() {
     const { Logout, Login, error, user } = useAuth()
 
     useEffect(() => {
-        if (user) navigate("/dashboard");
+        if (user) navigate("/dasboard");
     }, [user, navigate]);
 
     async function handleSubmit(e){

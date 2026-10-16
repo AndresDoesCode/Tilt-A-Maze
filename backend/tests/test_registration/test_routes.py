@@ -68,7 +68,7 @@ class TestAuthentication:
         )
 
         assert resp.status_code == 401
-        assert resp.get_json()["error"] == "Invalid email or password"
+        assert resp.get_json()["error"] == "Invalid username or password"
 
     def test_password_fails_regex_check(self, client):
         '''The password must contain both an uppercase and a digit. The password must also be 8 digits long'''
@@ -98,7 +98,7 @@ class TestAuthentication:
         )
 
         assert resp.status_code == 401
-        assert resp.get_json()["error"] == "Invalid email or password"
+        assert resp.get_json()["error"] == "Invalid username or password"
 
     def test_me_with_valid_token(self, client):
         client.post(
@@ -124,7 +124,6 @@ class TestAuthentication:
 
         assert response.status_code == 401
         assert "msg" in data
-
 
         
 

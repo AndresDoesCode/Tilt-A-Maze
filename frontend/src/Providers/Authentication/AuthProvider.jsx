@@ -1,5 +1,5 @@
 import { createContext, useState, useContext, useEffect } from 'react';
-import { authAPI } from './AuthAPI'
+import { authAPI } from '../../api'
 
 /**
  * When creating a provider, there are 3 phases

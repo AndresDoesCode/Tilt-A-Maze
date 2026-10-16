@@ -3,7 +3,7 @@ from flask import Blueprint, jsonify, request
 from flask_jwt_extended import create_access_token, jwt_required, get_jwt_identity
 from enum import IntFlag
 from sqlalchemy import select
-from main.models import User
+from main.models import User, Level, Unlocked
 from main.extensions import db, bcrypt
 import re
 
@@ -115,4 +115,36 @@ def me():
 
     return jsonify(id=user.id, username=user.username)
 
-# <------------------------------------------------###########------------------------------------------------>
+# <------------------------------------------------Select Maze------------------------------------------------>
+@main_bp.route("/user-levels")
+@jwt_required()
+def unlocked_levels():
+    user_id = int(get_jwt_identity())
+
+    # Grab a list of the levels unlocked by the user
+    # Returns all the levels the user unlocked
+    stmt = (db.select(Level, Unlocked.unlocked_at)
+            .join(Unlocked)
+            .where(Unlocked.user_id == user_id)
+            .order_by(Level.level_number))
+    unlckd_lvls = db.session.execute(stmt).all()
+
+    return jsonify([
+        {
+            "id": level.id,
+            "level_number": level.level_number,
+            "layout": level.layout,
+            "num_rows": level.num_rows,
+            "num_cols": level.num_cols,
+            "unlocked_at": unlocked_at.isoformat(),
+        }
+        for level, unlocked_at in unlckd_lvls
+    ])
+
+# Route for the future
+# @main_bp.route("/levels/<int:level_number>/complete", methods=["POST"])
+# @jwt_required()
+# def complete_level(level_number):
+
+
+
