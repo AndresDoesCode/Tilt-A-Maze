@@ -66,6 +66,19 @@ def register_user():
         print(f"DB error: {e}")
         return jsonify({"error": "Username already taken"}), 409
 
+    # Unlock First Level
+    free_unlock = Unlocked (
+        user_id=user.id,
+        level_id=1          #IMPORTANT We assign id=1 based on the assumption that the first level has id of 1
+    )
+    try:
+        db.session.add(free_unlock)
+        db.session.commit()
+    except Exception as e:
+        db.session.rollback()
+        print(f"DB error: {e}")
+        return jsonify({"error": "User did not properly unlock the default level"})
+
     return jsonify({"status": "received"}), 201
 
 @main_bp.route("/login", methods=["POST"])
@@ -116,7 +129,7 @@ def me():
     return jsonify(id=user.id, username=user.username)
 
 # <------------------------------------------------Select Maze------------------------------------------------>
-@main_bp.route("/user-levels")
+@main_bp.route("/user-levels", methods=["GET"])
 @jwt_required()
 def unlocked_levels():
     user_id = int(get_jwt_identity())

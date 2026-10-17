@@ -1,5 +1,5 @@
 import { Route,Routes } from 'react-router-dom'
-import Game_Selection from './Pages/Game_Selection'
+import Dashboard from './Pages/Dashboard'
 import SignIn from './Pages/SignIn'
 import LogIn from './Pages/LogIn'
 import "./css/Global.css"
@@ -7,18 +7,20 @@ import T1 from './Pages/test_level'
 import ProtectedRoute from './ProtectedRoute'
 import UnauthenticatedRoute from './UnauthenticatedRoute'
 import NotFound from "./NotFound"
+import UnlockedLevel from "./Pages/UnlockedLevels"
 
 function App() {
   return (
     <>
       <Routes>
         <Route element = {<UnauthenticatedRoute/>}>
-          <Route path='/log-in' element={<LogIn />} />
+          <Route path='log-in' element={<LogIn />} />
           <Route path='sign-in' element={<SignIn />} />
         </Route>
         <Route element={<ProtectedRoute />}>
-          <Route index element={<Game_Selection />} />
-          <Route path='level' element={T1}/>
+          <Route index element={<Dashboard />} />
+          <Route path='level-select' element={<UnlockedLevel/>}/>
+          <Route path='level' element={<T1/>}/>
         </Route>
         <Route path='*' element={<NotFound/>}/>
       </Routes>

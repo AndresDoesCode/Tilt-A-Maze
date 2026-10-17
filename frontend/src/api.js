@@ -40,3 +40,7 @@ export const authAPI = {
     login: (username, password) => request('login', { method: 'POST', body: { username, password }}),
     me: () => request('me', {method: 'GET', body: undefined, auth: true})
 }
+
+export const api = {
+    getUnlocked: () => request('user-levels', {method: 'GET', body: undefined, auth: true})
+}
