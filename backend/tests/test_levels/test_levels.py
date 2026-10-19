@@ -47,9 +47,17 @@ class TestLevels():
                 [0,            (Cell.S),   (Cell.N),   0,          (Cell.S)],
                 [0,            (Cell.N),   (Cell.E),   (Cell.W),   (Cell.N | Cell.BIT)]
             ]
+        Maze = [
+            [Cell.E, Cell.W,              Cell.S,                                 0,                                  Cell.E,  Cell.W],
+            [0,      0,                   Cell.N,                                 0,                                  Cell.S,  0],
+            [Cell.E, Cell.W | Cell.E,     Cell.W | Cell.S | Cell.E | Cell.BALL,   Cell.W | Cell.S,                   Cell.N,  Cell.S],
+            [Cell.S, 0,                   Cell.N | Cell.E,                        Cell.W | Cell.N | Cell.E | Cell.BIT, Cell.W,  Cell.N],
+            [Cell.N, 0,                   0,                                      0,                                  0,       Cell.S],
+            [0,      Cell.E,              Cell.W | Cell.E,                        Cell.W,                             0,       Cell.N],
+        ]
         rows = ",\n  ".join(json.dumps(row) for row in Maze)
         print(f"[\n  {rows}\n]")
-        assert 1 == 1
+        assert 1 != 1
 
 # cd backend
 # pytest tests/test_registration

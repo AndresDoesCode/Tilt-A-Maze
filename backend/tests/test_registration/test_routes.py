@@ -2,8 +2,10 @@ import json
 
 class TestAuthentication:
     # <--------------------Sign Up-------------------->
-    def test_register(self, client):
+    def test_register(self, client, levels):
         '''Testing if we can succsessfully sign someone up'''
+        _ = levels
+
         resp = client.post(
             "/signup",
             data=json.dumps({"username": "alice", "password": "Test1234"}),
@@ -12,8 +14,10 @@ class TestAuthentication:
         assert resp.status_code == 201
         assert resp.get_json()["status"] == "received"
 
-    def test_invalid_username(self, client):
+    def test_invalid_username(self, client, levels):
         '''Testing username already taken'''
+        _ = levels
+
         alice = client.post(
             "/signup",
             data=json.dumps({"username": "alice", "password": "Test1234"}),
@@ -29,6 +33,11 @@ class TestAuthentication:
         assert alice.status_code == 201
         assert bad_alice.status_code == 409
         assert bad_alice.get_json()["error"] == "Username already taken"
+
+    def test_register_without_levels(self, client):
+        '''User created before a default level was introduced'''
+        resp = client.post("/signup", json={"username": "alice", "password": "Test1234"})
+        assert resp.status_code == 500
 
     # <--------------------Log In--------------------->
     def test_login(self, client):

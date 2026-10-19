@@ -66,10 +66,17 @@ def register_user():
         print(f"DB error: {e}")
         return jsonify({"error": "Username already taken"}), 409
 
+    #
+    stmt = db.select(Level.id).filter_by(level_number=1)
+    lv_id = db.session.execute(stmt).scalar_one_or_none()
+    if lv_id is None:
+        db.session.rollback()
+        return jsonify({"error": "Starting level not configured"}), 500
+
     # Unlock First Level
     free_unlock = Unlocked (
         user_id=user.id,
-        level_id=1          #IMPORTANT We assign id=1 based on the assumption that the first level has id of 1
+        level_id=lv_id       
     )
     try:
         db.session.add(free_unlock)

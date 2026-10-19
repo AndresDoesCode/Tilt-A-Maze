@@ -3,10 +3,28 @@ import Maze from "./Maze.jsx"
 import {useState, useEffect} from "react"
 
 export default function test_level(){
+    const grid = [
+        [16, 4, 2, 8, 0],
+        [0, 1, 0, 0, 4],
+        [2, 8, 4, 0, 1],
+        [0, 4, 1, 0, 4],
+        [0, 1, 2, 8, 33]
+    ];
+
+    const grid2 = [
+        [2, 8, 4, 0, 2, 8],
+        [0, 0, 1, 0, 4, 0],
+        [2, 10, 30, 12, 1, 4],
+        [4, 0, 3, 43, 8, 1],
+        [1, 0, 0, 0, 0, 4],
+        [0, 2, 10, 8, 0, 1]
+    ]
+
+    const grid3 = []
     
     return (
         <>
-
+            <Maze grid={grid2} rows={6} columns={6}/>
         </>
     )
 }
