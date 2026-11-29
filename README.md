@@ -1,16 +1,39 @@
-# React + Vite
+# Tilt-A-Maze
+<img width="1137" height="324" alt="Screenshot 2026-11-28 at 10 06 17 PM" src="https://github.com/user-attachments/assets/924f1f43-7951-4d3f-b698-6c6479eb1eef" />
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+<p align="center">
+<img width="411" height="411" alt="Screenshot 2026-11-28 at 10 11 58 PM" src="https://github.com/user-attachments/assets/d6234a59-267b-44f2-8141-2e7f042b5e05" />
+</p>
 
-Currently, two official plugins are available:
+## About
+Based on the popular Tilt-A-Maze puzzle game, this website recreates it for online play. The project itself began in May 2026 and has received varying degrees of contributions throughout the months. As of right now, the Backend is halfway through completion, while the Frontend still requires refinement.
+ 
+## Quick Start
+**Backend**
+```python
+# All required installations live in requirement.txt
+cd backend
+pip install requirement.txt
+```
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+**Frontend**
+```python
+# Install all node dependencies
+cd frontend
+npm install
+```
 
-## React Compiler
+**Running App**
+```
+# Run frontend and backend
+cd /
+npm run maze
+```
+## Contributing
+Contributions will mainly be handled through pull requests. Before you create the pull request, make sure it passes all test cases.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Your pull request should include the following
+- **About:** Describe your changes.
+- **Issues:** Detail resolved issues by PR (if any).
+- **Testing:** Photographic Evidence of test cases passed.
+- **Additional Info:** Self-explanatory.
