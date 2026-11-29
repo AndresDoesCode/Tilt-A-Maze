@@ -13,9 +13,10 @@ export default function SignIn() {
 
     const { Logout, SignIn, error, user } = useAuth();
 
-    useEffect(() => {
-        if (user) navigate("/");
-    }, [user, navigate]);
+    // Not needed?
+    // useEffect(() => {
+    //     if (user) navigate("/");
+    // }, [user, navigate]);
 
     async function handleSubmit(e){
         e.preventDefault();

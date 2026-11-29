@@ -12,9 +12,10 @@ export default function LogIn() {
 
     const { Logout, Login, error, user } = useAuth()
 
-    useEffect(() => {
-        if (user) navigate("/dasboard");
-    }, [user, navigate]);
+    //"dashboard does not exist"
+    // useEffect(() => {
+    //     if (user) navigate("/dasboard");
+    // }, [user, navigate]);
 
     async function handleSubmit(e){
         e.preventDefault();

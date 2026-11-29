@@ -73,7 +73,6 @@ export function AuthProvider({ children }) {
     );
 }
 
-
 // Retrieving the context
 export function useAuth() {
     const ctx = useContext(AuthContext)

@@ -20,6 +20,7 @@ function App() {
         <Route element={<ProtectedRoute />}>
           <Route index element={<Dashboard />} />
           <Route path='level-select' element={<UnlockedLevel/>}/>
+          <Route path='level/:id' element={<></>}/>
           <Route path='Test' element={<T1/>}/>
         </Route>
         <Route path='*' element={<NotFound/>}/>

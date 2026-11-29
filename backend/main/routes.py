@@ -66,7 +66,7 @@ def register_user():
         print(f"DB error: {e}")
         return jsonify({"error": "Username already taken"}), 409
 
-    #
+    # Grab the first level
     stmt = db.select(Level.id).filter_by(level_number=1)
     lv_id = db.session.execute(stmt).scalar_one_or_none()
     if lv_id is None:
@@ -107,9 +107,8 @@ def login_user():
 
     # Create the JWT — identity should be a unique, stable value (usually the user's id)
     access_token = create_access_token(identity=str(user.id))
-
     
-    # Return JWT?
+    # Return JWT
     return jsonify(
         {
             "access_token": access_token,
