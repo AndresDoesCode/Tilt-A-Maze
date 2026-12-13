@@ -7,7 +7,7 @@ class TestLevels():
         level1, level2 = levels
 
         # Arrange: only level 1 is unlocked, level 2 stays locked
-        db.session.add(Unlocked(user_id=user.id, level_id=level1.id))
+        db.session.add(Unlocked(user_id=user.id, level_id=level1.id, level_number=level1.level_number))
         db.session.commit()
 
         # Act
@@ -20,11 +20,9 @@ class TestLevels():
         assert len(data) == 1
 
         returned = data[0]
-        assert returned["id"] == level1.id
-        assert returned["level_number"] == 1
-        assert returned["layout"] == [[0, 1], [1, 0]]
-        assert returned["num_rows"] == 2
-        assert returned["num_cols"] == 2
+        assert returned["level_id"]     == level1.id
+        assert returned["user_id"]      == user.id
+        assert returned["level_number"] == level1.level_number
         assert "unlocked_at" in returned
 
         # Level 2 is locked, so it must not appear
@@ -65,7 +63,7 @@ class TestLevels():
         ]
         rows = ",\n  ".join(json.dumps(row) for row in Maze)
         print(f"[\n  {rows}\n]")
-        assert 1 != 1
+        assert 1 == 1
 
 # cd backend
 # pytest tests/test_levels

@@ -5,6 +5,7 @@ from enum import IntFlag
 from sqlalchemy import select
 from main.models import User, Level, Unlocked
 from main.extensions import db, bcrypt
+from sqlalchemy.exc import IntegrityError
 import re
 
 
@@ -67,7 +68,9 @@ def register_user():
         return jsonify({"error": "Username already taken"}), 409
 
     # Grab the first level
-    stmt = db.select(Level.id).filter_by(level_number=1)
+    STARTING_LEVEL = 1
+
+    stmt = db.select(Level.id).filter_by(level_number=STARTING_LEVEL)
     lv_id = db.session.execute(stmt).scalar_one_or_none()
     if lv_id is None:
         db.session.rollback()
@@ -76,7 +79,8 @@ def register_user():
     # Unlock First Level
     free_unlock = Unlocked (
         user_id=user.id,
-        level_id=lv_id       
+        level_id=lv_id,
+        level_number=STARTING_LEVEL
     )
     try:
         db.session.add(free_unlock)
@@ -137,33 +141,66 @@ def me():
 # <------------------------------------------------Select Maze------------------------------------------------>
 @main_bp.route("/user-levels", methods=["GET"])
 @jwt_required()
-def unlocked_levels():
-    user_id = int(get_jwt_identity())
+def get_unlocked():
+    '''Retrieve all the unlocked levels the user has'''
+    # Get the user id
+    u_id = int(get_jwt_identity())
 
     # Grab a list of the levels unlocked by the user
     # Returns all the levels the user unlocked
-    stmt = (db.select(Level, Unlocked.unlocked_at)
-            .join(Unlocked)
-            .where(Unlocked.user_id == user_id)
-            .order_by(Level.level_number))
-    unlckd_lvls = db.session.execute(stmt).all()
+    stmt = (db.select(Unlocked)
+            .filter_by(user_id=u_id)
+            .order_by(Unlocked.level_number))
+    
+    unlckd_lvls = db.session.execute(stmt).scalars().all()
 
-    return jsonify([
-        {
-            "id": level.id,
-            "level_number": level.level_number,
-            "layout": level.layout,
-            "num_rows": level.num_rows,
-            "num_cols": level.num_cols,
-            "unlocked_at": unlocked_at.isoformat(),
-        }
-        for level, unlocked_at in unlckd_lvls
-    ])
+    return jsonify([u.to_dict() for u in unlckd_lvls])
 
-# Route for the future
-# @main_bp.route("/levels/<int:level_number>/complete", methods=["POST"])
-# @jwt_required()
-# def complete_level(level_number):
+@main_bp.route("/unlock_level/<int:l_num>", methods=["POST"])
+@jwt_required()
+def unlock_level(l_num):
+    '''Unlock a level'''
+    # Note: 
+    # We are using level number as the primary factor deciding 
+    # what level to Unlock. I believe that level id is a lot more
+    # unpredictable and harder to find. Using Level number simplifies 
+    # future logic
+
+    # Get the user id
+    u_id = int(get_jwt_identity())
+
+    # Check if the level number actually exists
+    stmt = db.select(Level).filter_by(level_number=l_num)
+    lvl = db.session.execute(stmt).scalar_one_or_none()
+
+    if lvl is None:
+        return jsonify({"error": "level not found"}), 404
+
+    # Check if previous level was unlocked
+    if l_num > 1 and not db.session.scalar(
+        db.select(Unlocked).filter_by(user_id=u_id, level_number=l_num - 1)
+    ):
+        return jsonify({"error": "previous level not unlocked"}), 403
+
+    new_unlock = Unlocked(
+        user_id = u_id,
+        level_id = lvl.id,
+        level_number=lvl.level_number
+    )
+
+    try:
+        db.session.add(new_unlock)
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        return jsonify({"status": "already unlocked"}), 200
+    except Exception as e:
+        db.session.rollback()
+        print(f"DB error: {e}")
+        return jsonify({"error": "Level failed to properly unlock"}), 500
+    return jsonify({"status": "received"}), 201 
+
+
 
 
 

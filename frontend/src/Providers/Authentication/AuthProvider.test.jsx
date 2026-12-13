@@ -1,6 +1,6 @@
 import { render, screen, act } from "@testing-library/react";
 import { AuthProvider, useAuth } from "./AuthProvider.jsx";
-import { authAPI } from "./AuthAPI.js";
+import { authAPI } from "../../api.js";
 
 describe("Auth Provider test", () => {
     // A minimal component whose only job is to expose what useAuth() returns

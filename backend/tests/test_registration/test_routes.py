@@ -134,8 +134,5 @@ class TestAuthentication:
         assert response.status_code == 401
         assert "msg" in data
 
-        
-
-
 # cd backend
 # pytest tests/test_registration
