@@ -1,8 +1,19 @@
 import "../css/test_level.css"
 import Maze from "./Maze.jsx"
+import { useParams } from "react-router-dom"
+import {api} from "../api.js"
+
 import {useState, useEffect} from "react"
 
 export default function test_level(){
+    const { id } = useParams()
+    const [level, setLevel] = useState(null)
+
+    useEffect(()=>{
+        api.getLevel(id)
+            .then(setLevel)
+    }, [id])
+
     const grid = [
         [16, 4, 2, 8, 0],
         [0, 1, 0, 0, 4],
@@ -28,10 +39,12 @@ export default function test_level(){
         [6, 8, 0, 1, 0, 0],
         [1, 2, 8, 2, 10, 8]
     ]
-    
+
+    if (!level) return (<></>)
+
     return (
         <>
-            <Maze grid={grid2} rows={6} columns={6}/>
+            <Maze grid={level.layout} rows={level.num_rows} columns={level.num_cols}/>
         </>
     )
 }

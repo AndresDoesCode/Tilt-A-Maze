@@ -3,6 +3,20 @@ from sqlalchemy import select, text
 import json
 
 class TestLevels():
+    def test_get_level(self, client, levels):
+        # Can we retrieve levels?
+        level1, level2 = levels
+
+        response = client.get("/level/9999")
+        assert response.status_code == 404
+        assert response.get_json() == {"error": "level not found"}
+
+        response = client.get(f"/level/{level1.id}")
+        assert response.get_json()["level_number"] == level1.level_number
+
+        response = client.get(f"/level/{level2.id}")
+        assert response.get_json()["level_number"] == level2.level_number
+
     def test_user_levels(self, client, db, user_and_token, auth_headers, levels):
         user, _ = user_and_token
         level1, level2 = levels

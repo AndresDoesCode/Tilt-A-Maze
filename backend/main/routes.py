@@ -138,7 +138,7 @@ def me():
 
     return jsonify(id=user.id, username=user.username)
 
-# <------------------------------------------------Select Maze------------------------------------------------>
+# <------------------------------------------------Maze Select------------------------------------------------>
 @main_bp.route("/user-levels", methods=["GET"])
 @jwt_required()
 def get_unlocked():
@@ -201,7 +201,13 @@ def unlock_level(l_num):
     
     return jsonify(new_unlock.to_dict()), 201 
 
+# <------------------------------------------------Level------------------------------------------------>
+@main_bp.route("/level/<int:l_id>", methods=["GET"])
+def get_level(l_id):
+    # Get the level
+    stmt = db.select(Level).filter_by(id=l_id)
+    level = db.session.execute(stmt).scalar_one_or_none()
 
-
-
-
+    if level:
+        return jsonify(level.to_dict()), 200
+    return jsonify({"error": "level not found"}), 404
