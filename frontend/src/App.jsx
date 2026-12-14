@@ -7,7 +7,7 @@ import T1 from './Pages/test_level'
 import ProtectedRoute from './ProtectedRoute'
 import UnauthenticatedRoute from './UnauthenticatedRoute'
 import NotFound from "./NotFound"
-import UnlockedLevel from "./Pages/UnlockedLevels"
+import LevelSelect from "./Pages/LevelSelect"
 
 function App() {
   return (
@@ -17,9 +17,10 @@ function App() {
           <Route path='log-in' element={<LogIn />} />
           <Route path='sign-in' element={<SignIn />} />
         </Route>
+        {/* Note: UnlockedLevelProvider is found inside <ProtectedRoute/> */}
         <Route element={<ProtectedRoute />}>
           <Route index element={<Dashboard />} />
-          <Route path='level-select' element={<UnlockedLevel/>}/>
+          <Route path='level-select' element={<LevelSelect/>}/>
           <Route path='level/:id' element={<></>}/>
           <Route path='Test' element={<T1/>}/>
         </Route>

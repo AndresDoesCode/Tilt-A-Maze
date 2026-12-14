@@ -42,5 +42,6 @@ export const authAPI = {
 }
 
 export const api = {
-    getUnlocked: () => request('user-levels', {method: 'GET', body: undefined, auth: true})
+    getUnlocked: () => request('/user-levels', {method: 'GET', body: undefined, auth: true}),
+    unlockLevel: (l_num) => request(`/unlock_level/${l_num}`, {method: 'POST', body: undefined, auth: true})
 }

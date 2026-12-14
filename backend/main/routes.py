@@ -193,12 +193,13 @@ def unlock_level(l_num):
         db.session.commit()
     except IntegrityError:
         db.session.rollback()
-        return jsonify({"status": "already unlocked"}), 200
+        return jsonify({"error": "already unlocked"}), 409
     except Exception as e:
         db.session.rollback()
         print(f"DB error: {e}")
         return jsonify({"error": "Level failed to properly unlock"}), 500
-    return jsonify({"status": "received"}), 201 
+    
+    return jsonify(new_unlock.to_dict()), 201 
 
 
 
