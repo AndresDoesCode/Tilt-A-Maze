@@ -3,11 +3,12 @@ import Dashboard from './Pages/Dashboard'
 import SignIn from './Pages/SignIn'
 import LogIn from './Pages/LogIn'
 import "./css/Global.css"
-import GameBoard from './Pages/test_level'
+import GameBoard from './Pages/GameBoard'
 import ProtectedRoute from './ProtectedRoute'
 import UnauthenticatedRoute from './UnauthenticatedRoute'
 import NotFound from "./NotFound"
 import LevelSelect from "./Pages/LevelSelect"
+import RequiredUnlock from "./RequiredUnlock"
 
 function App() {
   return (
@@ -21,7 +22,9 @@ function App() {
         <Route element={<ProtectedRoute />}>
           <Route index element={<Dashboard />} />
           <Route path='level-select' element={<LevelSelect/>}/>
-          <Route path='level/:id' element={<GameBoard/>}/>
+          <Route path="/level/:id" element={<RequiredUnlock/>}>
+            <Route index element={<GameBoard/>}/>
+          </Route>
         </Route>
         <Route path='*' element={<NotFound/>}/>
       </Routes>
