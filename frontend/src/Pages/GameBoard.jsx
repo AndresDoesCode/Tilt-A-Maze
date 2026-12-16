@@ -32,7 +32,7 @@ export default function GameBoard(){
             const dir = KEYMAP[e.code]
             if (!dir) return          // ignore every other key
             e.preventDefault()        // stops arrow keys from scrolling the page
-            // setGrid(prev => prev && applyMove(prev, dir))
+            setGrid(prev => prev && applyMove(prev, dir))
         }
 
         window.addEventListener("keydown", onKeyDown)
